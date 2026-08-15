@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>LGMS — Lead Generation &amp; Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.7/axios.min.js"></script>
+<style>
+  :root{
+    --ink:#12172B;
+    --ink-soft:#5B6178;
+    --ink-faint:#8A90A6;
+    --paper:#F3F4F9;
+    --panel:#FFFFFF;
+    --line:#E7E8F1;
+    --line-soft:#F0F1F7;
+    --brand:#1B2545;
+    --brand-2:#2A355E;
+    --teal:#0EA5A0;
+    --teal-deep:#0B8A86;
+    --teal-soft:#E3F7F6;
+    --amber:#B7791F;
+    --amber-soft:#FBF0DA;
+    --red:#C0392B;
+    --red-soft:#FBE7E4;
+    --green:#1E8E5A;
+    --green-soft:#E4F6ED;
+    --purple:#6C4AB6;
+    --purple-soft:#EEE8FA;
+    --blue:#2563A8;
+    --blue-soft:#E4EEFA;
+    --radius:12px;
+    --radius-sm:8px;
+    --shadow-sm:0 1px 2px rgba(18,23,43,0.06);
+    --shadow-md:0 8px 24px -8px rgba(18,23,43,0.14);
+    --shadow-lg:0 24px 48px -16px rgba(18,23,43,0.28);
+    --ease:cubic-bezier(.4,0,.2,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  ::selection{background:var(--teal-soft);color:var(--teal-deep);}
+  .app{display:flex;min-height:100vh;}
+  .brandmark{
+    font-family:Georgia,"Times New Roman",serif;
+    letter-spacing:0.01em;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes shimmer{0%{background-position:-200px 0;}100%{background-position:calc(200px + 100%) 0;}}
+  @keyframes popIn{from{opacity:0;transform:scale(.97) translateY(4px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+  /* ---------- Auth screen ---------- */
+  .auth-wrap{
+    min-height:100vh;width:100%;
+    display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(1200px 600px at -10% -10%, #24325A 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 110%, #16324F 0%, transparent 55%),
+      var(--brand);
+    padding:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .auth-wrap::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size:26px 26px;
+    pointer-events:none;
+  }
+  .auth-card{
+    width:100%;max-width:420px;
+    background:var(--panel);
+    border-radius:18px;
+    padding:40px 36px 32px;
+    box-shadow:var(--shadow-lg);
+    position:relative;
+    animation:fadeUp .5s var(--ease);
+  }
+  .auth-logo{
+    width:40px;height:40px;border-radius:10px;
+    background:linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:Georgia,serif;font-size:18px;font-weight:700;
+    margin-bottom:18px;box-shadow:0 8px 16px -6px rgba(14,165,160,0.5);
+  }
+  .auth-eyebrow{
+    font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--teal-deep);font-weight:700;margin-bottom:6px;
+  }
+  .auth-title{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:28px;margin:0 0 6px;color:var(--ink);
+  }
+  .auth-sub{color:var(--ink-soft);font-size:14px;margin:0 0 26px;line-height:1.5;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-size:12px;font-weight:600;color:var(--ink-soft);
+    margin-bottom:6px;letter-spacing:0.01em;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);
+    font-size:14px;background:#fff;color:var(--ink);outline:none;font-family:inherit;
+    transition:border-color .15s var(--ease), box-shadow .15s var(--ease);
+  }
+  .field input:hover, .field select:hover{border-color:#D3D5E3;}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:10px 18px;border-radius:var(--radius-sm);border:1px solid transparent;
+    font-size:14px;font-weight:600;cursor:pointer;
+    transition:transform .12s var(--ease), opacity .15s var(--ease), box-shadow .15s var(--ease), background .15s var(--ease);
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:var(--shadow-sm);}
+  .btn-primary:hover:not(:disabled){background:var(--brand-2);box-shadow:var(--shadow-md);}
+  .btn-teal{background:var(--teal);color:#fff;box-shadow:0 4px 12px -4px rgba(14,165,160,0.5);}
+  .btn-teal:hover:not(:disabled){background:var(--teal-deep);}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+  .btn-ghost:hover:not(:disabled){background:var(--line-soft);border-color:#D3D5E3;}
+  .btn-danger{background:var(--red-soft);color:var(--red);}
+  .btn-danger:hover:not(:disabled){opacity:.85;}
+  .btn-block{width:100%;}
+  .btn-sm{padding:6px 10px;font-size:12px;}
+  .auth-toggle{
+    text-align:center;margin-top:18px;font-size:13px;color:var(--ink-soft);
+  }
+  .auth-toggle button{
+    background:none;border:none;color:var(--teal-deep);font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;
+  }
+  .auth-toggle button:hover{text-decoration:underline;}
+  .error-banner{
+    background:var(--red-soft);color:var(--red);padding:10px 12px;border-radius:var(--radius-sm);
+    font-size:13px;margin-bottom:16px;font-weight:600;animation:fadeUp .25s var(--ease);
+  }
+
+  /* ---------- Shell ---------- */
+  .sidebar{
+    width:236px;flex-shrink:0;background:var(--brand);color:#fff;
+    display:flex;flex-direction:column;padding:20px 14px;
+    position:sticky;top:0;height:100vh;
+  }
+  .side-brand-row{display:flex;align-items:center;gap:10px;padding:6px 10px 2px;}
+  .side-logo{
+    width:30px;height:30px;border-radius:8px;flex-shrink:0;
+    background:linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:Georgia,serif;font-size:15px;font-weight:700;
+  }
+  .side-brand{
+    font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.1;
+  }
+  .side-sub{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#7C87B0;margin:2px 0 24px 10px;}
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 12px;border-radius:9px;color:#B7C0E0;
+    font-size:13.5px;font-weight:600;cursor:pointer;margin-bottom:2px;
+    border:none;background:transparent;width:100%;text-align:left;
+    transition:background .15s var(--ease), color .15s var(--ease);
+  }
+  .nav-item .nav-icon{
+    width:18px;text-align:center;font-size:14px;opacity:.85;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+  .nav-item.active{background:var(--teal);color:#07211F;box-shadow:0 4px 12px -4px rgba(14,165,160,0.6);}
+  .nav-item.active .nav-icon{opacity:1;}
+  .side-footer{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);}
+  .side-user-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:6px;}
+  .side-avatar{
+    width:32px;height:32px;border-radius:50%;flex-shrink:0;
+    background:rgba(14,165,160,0.22);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:700;
+  }
+  .side-user-info{min-width:0;}
+  .side-user-email{
+    font-size:12.5px;color:#E4E8F7;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .side-role{
+    display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:0.05em;
+    padding:1px 7px;border-radius:999px;background:rgba(14,165,160,0.2);color:var(--teal);
+    margin-top:2px;text-transform:uppercase;
+  }
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    height:66px;flex-shrink:0;background:rgba(255,255,255,0.85);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+    position:sticky;top:0;z-index:10;
+  }
+  .page-title{font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--ink);}
+  .page-title-sub{font-size:12px;color:var(--ink-faint);margin-top:1px;}
+  .content{flex:1;padding:26px 30px 60px;overflow-y:auto;animation:fadeIn .3s var(--ease);}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    padding:16px;border-bottom:1px solid var(--line);
+  }
+  .toolbar input, .toolbar select{
+    padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:13px;
+    background:#fff;color:var(--ink);font-family:inherit;
+    transition:border-color .15s var(--ease), box-shadow .15s var(--ease);
+  }
+  .toolbar input:hover, .toolbar select:hover{border-color:#D3D5E3;}
+  .toolbar input:focus, .toolbar select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft);}
+  .spacer{flex:1;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{
+    text-align:left;padding:11px 14px;color:var(--ink-faint);font-weight:700;
+    font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;border-bottom:1px solid var(--line);
+    background:#FAFAFD;white-space:nowrap;
+  }
+  td{padding:13px 14px;border-bottom:1px solid var(--line-soft);color:var(--ink);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tbody tr{transition:background .12s var(--ease);}
+  tbody tr:hover td{background:#FAFAFD;}
+
+  .badge{
+    display:inline-block;padding:4px 11px;border-radius:999px;font-size:10.5px;font-weight:700;
+    letter-spacing:0.03em;text-transform:uppercase;white-space:nowrap;
+  }
+  .badge-NEW{background:var(--blue-soft);color:var(--blue);}
+  .badge-CONTACTED{background:var(--amber-soft);color:var(--amber);}
+  .badge-QUALIFIED{background:var(--purple-soft);color:var(--purple);}
+  .badge-CONVERTED{background:var(--green-soft);color:var(--green);}
+  .badge-REJECTED{background:var(--red-soft);color:var(--red);}
+  .badge-DUPLICATE{background:#FDECD8;color:#C2620A;}
+
+  select.badge{
+    appearance:none;-webkit-appearance:none;
+    padding-right:24px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' stroke='%23555' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 8px center;background-size:9px;
+  }
+
+  .empty{
+    padding:64px 20px;text-align:center;color:var(--ink-soft);animation:fadeIn .3s var(--ease);
+  }
+  .empty-icon{
+    width:48px;height:48px;border-radius:50%;background:var(--line-soft);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+    font-size:20px;color:var(--ink-faint);
+  }
+  .empty h3{color:var(--ink);font-family:Georgia,serif;font-weight:400;margin:0 0 4px;font-size:17px;}
+  .empty p{font-size:13px;margin:0;}
+
+  .row-actions{display:flex;gap:6px;}
+  .icon-btn{
+    border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;
+    font-size:12px;cursor:pointer;color:var(--ink-soft);font-weight:600;font-family:inherit;
+    transition:all .12s var(--ease);
+  }
+  .icon-btn:hover{background:var(--line-soft);color:var(--ink);border-color:#D3D5E3;}
+
+  /* skeleton loader */
+  .skel-row td{padding:13px 14px;}
+  .skel{
+    height:14px;border-radius:5px;
+    background:linear-gradient(90deg, #EEEFF5 25%, #F7F7FB 37%, #EEEFF5 63%);
+    background-size:400px 100%;
+    animation:shimmer 1.4s ease-in-out infinite;
+  }
+
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(18,23,43,0.55);backdrop-filter:blur(2px);
+    display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;
+    overflow-y:auto;z-index:50;animation:fadeIn .15s var(--ease);
+  }
+  .modal{
+    background:#fff;border-radius:16px;max-width:640px;width:100%;
+    padding:28px;box-shadow:var(--shadow-lg);
+    animation:popIn .2s var(--ease);
+  }
+  .modal h2{font-family:Georgia,serif;font-size:21px;margin:0 0 4px;}
+  .modal .modal-sub{color:var(--ink-soft);font-size:13px;margin:0 0 22px;}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px;}
+  .stat-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+    box-shadow:var(--shadow-sm);transition:box-shadow .15s var(--ease), transform .15s var(--ease);
+  }
+  .stat-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px);}
+  .stat-num{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-0.02em;font-size:32px;color:var(--ink);line-height:1;}
+  .stat-label{font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-faint);font-weight:700;margin-top:8px;}
+
+  .toast{
+    position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;
+    padding:12px 18px;border-radius:11px;font-size:13.5px;font-weight:600;
+    box-shadow:var(--shadow-lg);z-index:100;animation:fadeUp .25s var(--ease);
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast.err{background:var(--red);}
+  .toast.ok{background:var(--green);}
+
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .muted{color:var(--ink-soft);font-size:13px;}
+
+  .import-box{
+    border:2px dashed var(--line);border-radius:14px;padding:38px;text-align:center;
+    background:#FAFAFD;transition:border-color .15s var(--ease), background .15s var(--ease);
+  }
+  .import-box:hover{border-color:var(--teal);background:var(--teal-soft);}
+  .import-box input[type=file]{margin-top:14px;font-size:13px;}
+
+  .duplicate-note{
+    background:var(--amber-soft);color:var(--amber);border-radius:var(--radius-sm);padding:10px 12px;
+    font-size:12.5px;margin-top:10px;font-weight:600;animation:fadeUp .2s var(--ease);
+  }
+
+  @media (max-width:800px){
+    .sidebar{width:76px;padding:16px 10px;}
+    .side-brand,.side-sub,.nav-item span.label,.side-user-info{display:none;}
+    .side-brand-row{justify-content:center;}
+    .nav-item{justify-content:center;}
+    .side-user-row{justify-content:center;}
+    .grid-2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback, useMemo } = React;
+
+const API_BASE = "http://localhost:8080";
+
+function useApi(token, onAuthError) {
+  return useMemo(() => {
+    const instance = axios.create({ baseURL: API_BASE });
+    instance.interceptors.request.use((config) => {
+      if (token) config.headers.Authorization = "Bearer " + token;
+      return config;
+    });
+    instance.interceptors.response.use(
+      (res) => res,
+      (err) => {
+        if (err.response && (err.response.status === 401 || err.response.status === 403)) {
+          onAuthError && onAuthError(err);
+        }
+        return Promise.reject(err);
+      }
+    );
+    return instance;
+  }, [token, onAuthError]);
+}
+
+function Toast({ toast }) {
+  if (!toast) return null;
+  return <div className={"toast " + (toast.type || "")}>{toast.message}</div>;
+}
+
+/* ---------------- AUTH SCREEN ---------------- */
+function AuthScreen({ onLogin }) {
+  const [mode, setMode] = useState("login"); // login | register | forgot | reset
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [resetForm, setResetForm] = useState({ otp: "", newPassword: "" });
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setInfo("");
+    setLoading(true);
+    try {
+      if (mode === "login") {
+        const res = await axios.post(API_BASE + "/api/auth/login", {
+          email: form.email,
+          password: form.password,
+        });
+        onLogin(res.data.token);
+      } else if (mode === "register") {
+        await axios.post(API_BASE + "/api/auth/register", form);
+        setMode("login");
+        setForm({ ...form, password: "" });
+      } else if (mode === "forgot") {
+        const res = await axios.post(API_BASE + "/api/auth/forgot-password", { email: form.email });
+        setInfo(
+          "A reset code was generated. (Dev mode — no email sending configured yet, so here it is: " +
+            res.data.otp +
+            ")"
+        );
+        setMode("reset");
+      } else if (mode === "reset") {
+        await axios.post(API_BASE + "/api/auth/reset-password", {
+          email: form.email,
+          otp: resetForm.otp,
+          newPassword: resetForm.newPassword,
+        });
+        setInfo("Password updated. You can sign in now.");
+        setMode("login");
+        setForm({ ...form, password: "" });
+        setResetForm({ otp: "", newPassword: "" });
+      }
+    } catch (err) {
+      const msg =
+        (err.response && err.response.data && (err.response.data.error || JSON.stringify(err.response.data))) ||
+        "Something went wrong. Check the API is running on :8080.";
+      setError(typeof msg === "string" ? msg : "Request failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const titles = {
+    login: ["Welcome back", "Sign in to manage your leads."],
+    register: ["Create your account", "Set up access to the lead pipeline."],
+    forgot: ["Reset your password", "Enter your email and we'll generate a reset code."],
+    reset: ["Enter reset code", "Check the code below and choose a new password."],
+  };
+  const buttonLabels = {
+    login: "Sign in",
+    register: "Create account",
+    forgot: "Send reset code",
+    reset: "Update password",
+  };
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-logo">L</div>
+        <div className="auth-eyebrow">LGMS</div>
+        <h1 className="auth-title">{titles[mode][0]}</h1>
+        <p className="auth-sub">{titles[mode][1]}</p>
+        {error && <div className="error-banner">{error}</div>}
+        {info && <div className="duplicate-note" style={{ background: "var(--teal-soft)", color: "#0A6A66" }}>{info}</div>}
+        <form onSubmit={submit}>
+          {mode === "register" && (
+            <div className="field">
+              <label>Full name</label>
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Jane Doe"
+              />
+            </div>
+          )}
+
+          {(mode === "login" || mode === "register" || mode === "forgot" || mode === "reset") && (
+            <div className="field">
+              <label>Email</label>
+              <input
+                required
+                type="email"
+                disabled={mode === "reset"}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="you@company.com"
+              />
+            </div>
+          )}
+
+          {(mode === "login" || mode === "register") && (
+            <div className="field">
+              <label>Password</label>
+              <input
+                required
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="••••••••"
+              />
+            </div>
+          )}
+
+          {mode === "reset" && (
+            <>
+              <div className="field">
+                <label>Reset code</label>
+                <input
+                  required
+                  value={resetForm.otp}
+                  onChange={(e) => setResetForm({ ...resetForm, otp: e.target.value })}
+                  placeholder="6-digit code"
+                />
+              </div>
+              <div className="field">
+                <label>New password</label>
+                <input
+                  required
+                  type="password"
+                  value={resetForm.newPassword}
+                  onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
+                  placeholder="••••••••"
+                />
+              </div>
+            </>
+          )}
+
+          <button className="btn btn-primary btn-block" disabled={loading}>
+            {loading ? "Please wait…" : buttonLabels[mode]}
+          </button>
+        </form>
+
+        {mode === "login" && (
+          <div style={{ textAlign: "center", marginTop: 10 }}>
+            <button
+              style={{ background: "none", border: "none", color: "var(--ink-faint)", fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
+              onClick={() => { setMode("forgot"); setError(""); setInfo(""); }}
+            >
+              Forgot your password?
+            </button>
+          </div>
+        )}
+
+        <div className="auth-toggle">
+          {mode === "login" && (
+            <>New here? <button onClick={() => { setMode("register"); setError(""); setInfo(""); }}>Create an account</button></>
+          )}
+          {mode === "register" && (
+            <>Already have an account? <button onClick={() => { setMode("login"); setError(""); setInfo(""); }}>Sign in</button></>
+          )}
+          {(mode === "forgot" || mode === "reset") && (
+            <>Remembered it? <button onClick={() => { setMode("login"); setError(""); setInfo(""); }}>Back to sign in</button></>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- SHELL / NAV ---------------- */
+const NAV_ITEMS = [
+  { key: "dashboard", label: "Dashboard", icon: "◆", sub: "Pipeline overview" },
+  { key: "leads", label: "Leads", icon: "▤", sub: "Every lead in the system" },
+  { key: "categories", label: "Categories", icon: "◈", sub: "Business type master list" },
+  { key: "countries", label: "Countries", icon: "◎", sub: "Country master list" },
+  { key: "import", label: "Import / Export", icon: "⇅", sub: "CSV and Excel data transfer" },
+  { key: "users", label: "Users", icon: "◫", sub: "Team accounts and roles", adminOnly: true },
+];
+
+function decodeRole(token) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return { role: payload.role, email: payload.sub };
+  } catch (e) {
+    return { role: null, email: null };
+  }
+}
+
+function App() {
+  const [token, setToken] = useState(null);
+  const [page, setPage] = useState("dashboard");
+  const [toast, setToast] = useState(null);
+  const [leadsFilterOverride, setLeadsFilterOverride] = useState(null);
+  const [myLeadsTrigger, setMyLeadsTrigger] = useState(null);
+
+  const jumpToLeadsFiltered = (filter) => {
+    setLeadsFilterOverride(filter);
+    setPage("leads");
+  };
+
+  const jumpToMyLeads = () => {
+    setMyLeadsTrigger(true);
+    setPage("leads");
+  };
+
+  const handleAuthError = useCallback(() => {
+    setToken(null);
+    setToastMsg("Session expired. Please sign in again.", "err");
+  }, []);
+
+  const api = useApi(token, handleAuthError);
+
+  function setToastMsg(message, type) {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3200);
+  }
+
+  if (!token) {
+    return <AuthScreen onLogin={(t) => { setToken(t); setPage("dashboard"); }} />;
+  }
+
+  const { role, email } = decodeRole(token);
+  const canManageMasterData = role === "ADMIN";
+  const canManageLeadsFully = role === "ADMIN" || role === "MANAGER";
+
+  return (
+    <div className="app">
+      <div className="sidebar">
+        <div className="side-brand-row">
+          <div className="side-logo">L</div>
+          <div className="side-brand">LGMS</div>
+        </div>
+        <div className="side-sub">Lead Pipeline</div>
+        {NAV_ITEMS.filter((item) => !item.adminOnly || canManageMasterData).map((item) => {
+          return (
+            <button
+              key={item.key}
+              className={"nav-item " + (page === item.key ? "active" : "")}
+              onClick={() => setPage(item.key)}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              <span className="label">{item.label}</span>
+            </button>
+          );
+        })}
+        <div className="side-footer">
+          <div className="side-user-row">
+            <div className="side-avatar">{email ? email.charAt(0).toUpperCase() : "?"}</div>
+            <div className="side-user-info">
+              <div className="side-user-email">{email}</div>
+              <span className="side-role">{role}</span>
+            </div>
+          </div>
+          <button className="btn btn-ghost btn-block btn-sm" onClick={() => setToken(null)}>
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="topbar">
+          <div>
+            <div className="page-title">
+              {NAV_ITEMS.find((n) => n.key === page)?.label}
+            </div>
+            <div className="page-title-sub">{NAV_ITEMS.find((n) => n.key === page)?.sub}</div>
+          </div>
+        </div>
+        <div className="content">
+          {page === "dashboard" && <Dashboard api={api} onGoToMyLeads={jumpToMyLeads} />}
+          {page === "leads" && (
+            <LeadsPage
+              api={api}
+              canManageLeadsFully={canManageLeadsFully}
+              notify={setToastMsg}
+              initialFilter={leadsFilterOverride}
+              onInitialFilterConsumed={() => setLeadsFilterOverride(null)}
+              myLeadsTrigger={myLeadsTrigger}
+              onMyLeadsTriggerConsumed={() => setMyLeadsTrigger(null)}
+            />
+          )}
+          {page === "categories" && (
+            <MasterDataPage
+              api={api}
+              title="Categories"
+              endpoint="/api/categories"
+              canEdit={canManageMasterData}
+              notify={setToastMsg}
+              fields={[{ key: "name", label: "Category name", placeholder: "e.g. Restaurants" }]}
+              onItemClick={(item) => jumpToLeadsFiltered({ categoryId: String(item.id) })}
+              clickHint="Click a category to see its leads"
+            />
+          )}
+          {page === "countries" && (
+            <MasterDataPage
+              api={api}
+              title="Countries"
+              endpoint="/api/countries"
+              canEdit={canManageMasterData}
+              notify={setToastMsg}
+              fields={[
+                { key: "name", label: "Country name", placeholder: "e.g. Pakistan" },
+                { key: "code", label: "Code", placeholder: "e.g. PK" },
+              ]}
+              extraColumn="code"
+            />
+          )}
+          {page === "import" && (
+            <ImportExportPage api={api} canEdit={canManageLeadsFully} notify={setToastMsg} />
+          )}
+          {page === "users" && canManageMasterData && (
+            <UsersPage api={api} currentEmail={email} notify={setToastMsg} />
+          )}
+        </div>
+      </div>
+      <Toast toast={toast} />
+    </div>
+  );
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function Dashboard({ api, onGoToMyLeads }) {
+  const [leads, setLeads] = useState(null);
+  const [myCount, setMyCount] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api
+      .get("/api/leads")
+      .then((res) => setLeads(res.data))
+      .catch(() => setError("Could not load leads."));
+    api
+      .get("/api/leads/my")
+      .then((res) => setMyCount(res.data.length))
+      .catch(() => setMyCount(null));
+  }, [api]);
+
+  const counts = useMemo(() => {
+    if (!leads) return null;
+    const byStatus = {};
+    leads.forEach((l) => { byStatus[l.status] = (byStatus[l.status] || 0) + 1; });
+    return { total: leads.length, byStatus };
+  }, [leads]);
+
+  return (
+    <div>
+      <div className="section-header">
+        <div>
+          <h2 style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", fontWeight: 800, letterSpacing: "-0.01em", margin: 0 }}>Pipeline overview</h2>
+          <p className="muted">A snapshot of where every lead currently stands.</p>
+        </div>
+        {myCount !== null && (
+          <button className="btn btn-teal btn-sm" onClick={onGoToMyLeads}>
+            {myCount === 0 ? "No leads assigned to you" : "View my " + myCount + " assigned lead" + (myCount === 1 ? "" : "s")}
+          </button>
+        )}
+      </div>
+      {error && <div className="error-banner">{error}</div>}
+      {counts && (
+        <div className="stat-grid">
+          <div className="stat-card">
+            <div className="stat-num">{counts.total}</div>
+            <div className="stat-label">Total leads</div>
+          </div>
+          {myCount !== null && (
+            <div className="stat-card" style={{ borderColor: "var(--teal)" }}>
+              <div className="stat-num" style={{ color: "var(--teal-deep)" }}>{myCount}</div>
+              <div className="stat-label">Assigned to you</div>
+            </div>
+          )}
+          {["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "REJECTED", "DUPLICATE"].map((s) => (
+            <div className="stat-card" key={s}>
+              <div className="stat-num">{counts.byStatus[s] || 0}</div>
+              <div className="stat-label">{s.charAt(0) + s.slice(1).toLowerCase()}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {!counts && !error && <p className="muted">Loading…</p>}
+    </div>
+  );
+}
+
+/* ---------------- LEADS PAGE ---------------- */
+const STATUS_OPTIONS = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "REJECTED", "DUPLICATE"];
+const SOURCE_OPTIONS = ["MAPS", "LINKEDIN", "MANUAL", "IMPORT"];
+
+function LeadsPage({ api, canManageLeadsFully, notify, initialFilter, onInitialFilterConsumed, myLeadsTrigger, onMyLeadsTriggerConsumed }) {
+  const [leads, setLeads] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
+  const [countries, setCountries] = useState([]);
+  const [filters, setFilters] = useState(() => ({
+    search: "", categoryId: "", countryId: "", status: "", source: "",
+    ...(initialFilter || {}),
+  }));
+  const [myLeadsOnly, setMyLeadsOnly] = useState(false);
+  const [modalLead, setModalLead] = useState(null); // object => edit, "new" => create, null => closed
+  const [detailLead, setDetailLead] = useState(null); // lead object => detail/timeline panel open
+  const [duplicates, setDuplicates] = useState([]);
+
+  useEffect(() => {
+    if (initialFilter) {
+      onInitialFilterConsumed && onInitialFilterConsumed();
+    }
+    // eslint-disable-next-line
+  }, []);
+
+  useEffect(() => {
+    if (myLeadsTrigger) {
+      setMyLeadsOnly(true);
+      onMyLeadsTriggerConsumed && onMyLeadsTriggerConsumed();
+    }
+    // eslint-disable-next-line
+  }, [myLeadsTrigger]);
+
+  const loadMeta = useCallback(() => {
+    api.get("/api/categories").then((r) => setCategories(r.data)).catch(() => {});
+    api.get("/api/countries").then((r) => setCountries(r.data)).catch(() => {});
+  }, [api]);
+
+  const loadLeads = useCallback(() => {
+    setLoading(true);
+
+    if (myLeadsOnly) {
+      api
+        .get("/api/leads/my")
+        .then((res) => {
+          let rows = res.data;
+          if (filters.categoryId) rows = rows.filter((l) => String(l.categoryId) === String(filters.categoryId));
+          if (filters.countryId) rows = rows.filter((l) => String(l.countryId) === String(filters.countryId));
+          if (filters.status) rows = rows.filter((l) => l.status === filters.status);
+          if (filters.source) rows = rows.filter((l) => l.source === filters.source);
+          if (filters.search) {
+            const q = filters.search.toLowerCase();
+            rows = rows.filter(
+              (l) =>
+                (l.businessName || "").toLowerCase().includes(q) ||
+                (l.email || "").toLowerCase().includes(q) ||
+                (l.phone || "").toLowerCase().includes(q)
+            );
+          }
+          setLeads(rows);
+        })
+        .catch(() => notify("Could not load your leads.", "err"))
+        .finally(() => setLoading(false));
+      return;
+    }
+
+    const params = {};
+    Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
+    const url = Object.keys(params).length ? "/api/leads/search" : "/api/leads";
+    api
+      .get(url, { params })
+      .then((res) => setLeads(res.data))
+      .catch(() => notify("Could not load leads.", "err"))
+      .finally(() => setLoading(false));
+  }, [api, filters, myLeadsOnly, notify]);
+
+  useEffect(() => { loadMeta(); }, [loadMeta]);
+  useEffect(() => { loadLeads(); }, [loadLeads]);
+
+  const categoryName = (id) => categories.find((c) => c.id === id)?.name || "—";
+  const countryName = (id) => countries.find((c) => c.id === id)?.name || "—";
+
+  const changeStatus = async (lead, status) => {
+    try {
+      await api.patch("/api/leads/" + lead.id + "/status", { status });
+      notify("Status updated to " + status, "ok");
+      loadLeads();
+    } catch {
+      notify("You don't have permission to do that.", "err");
+    }
+  };
+
+  const deleteLead = async (lead) => {
+    if (!window.confirm("Delete " + lead.businessName + "? This can't be undone.")) return;
+    try {
+      await api.delete("/api/leads/" + lead.id);
+      notify("Lead deleted.", "ok");
+      loadLeads();
+    } catch {
+      notify("You don't have permission to delete leads.", "err");
+    }
+  };
+
+  const openCreate = () => { setDuplicates([]); setModalLead("new"); };
+  const openEdit = (lead) => { setDuplicates([]); setModalLead(lead); };
+  const openDetail = (lead) => setDetailLead(lead);
+
+  const saveLead = async (payload) => {
+    try {
+      if (modalLead === "new") {
+        const res = await api.post("/api/leads", payload);
+        notify(
+          res.data.status === "DUPLICATE"
+            ? "Lead created — flagged as a possible duplicate."
+            : "Lead created.",
+          "ok"
+        );
+      } else {
+        await api.put("/api/leads/" + modalLead.id, payload);
+        notify("Lead updated.", "ok");
+      }
+      setModalLead(null);
+      loadLeads();
+    } catch (err) {
+      notify((err.response && err.response.data && err.response.data.error) || "Save failed.", "err");
+    }
+  };
+
+  const checkDuplicates = async (payload) => {
+    try {
+      const res = await api.get("/api/leads/check-duplicates", {
+        params: {
+          phone: payload.phone || undefined,
+          email: payload.email || undefined,
+          businessName: payload.businessName || undefined,
+          city: payload.city || undefined,
+        },
+      });
+      setDuplicates(res.data.filter((d) => !modalLead || modalLead === "new" || d.id !== modalLead.id));
+    } catch {
+      /* silent */
+    }
+  };
+
+  const activeCategoryName = filters.categoryId ? categoryName(Number(filters.categoryId)) : null;
+
+  return (
+    <div>
+      {activeCategoryName && (
+        <div className="duplicate-note" style={{ background: "var(--teal-soft)", color: "#0A6A66", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span>Showing leads in <strong>{activeCategoryName}</strong></span>
+          <button className="btn btn-ghost btn-sm" onClick={() => setFilters({ ...filters, categoryId: "" })}>Clear filter</button>
+        </div>
+      )}
+      <div className="panel">
+        <div className="toolbar">
+          <div style={{ display: "flex", border: "1.5px solid var(--line)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
+            <button
+              onClick={() => setMyLeadsOnly(false)}
+              className="btn-sm"
+              style={{
+                border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, padding: "8px 14px",
+                background: !myLeadsOnly ? "var(--brand)" : "#fff",
+                color: !myLeadsOnly ? "#fff" : "var(--ink-soft)",
+              }}
+            >
+              All leads
+            </button>
+            <button
+              onClick={() => setMyLeadsOnly(true)}
+              className="btn-sm"
+              style={{
+                border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, padding: "8px 14px",
+                background: myLeadsOnly ? "var(--brand)" : "#fff",
+                color: myLeadsOnly ? "#fff" : "var(--ink-soft)",
+              }}
+            >
+              My leads
+            </button>
+          </div>
+          <input
+            placeholder="Search business, email, phone…"
+            value={filters.search}
+            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            style={{ minWidth: 220 }}
+          />
+          <select value={filters.categoryId} onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}>
+            <option value="">All categories</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <select value={filters.countryId} onChange={(e) => setFilters({ ...filters, countryId: e.target.value })}>
+            <option value="">All countries</option>
+            {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+            <option value="">All statuses</option>
+            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <select value={filters.source} onChange={(e) => setFilters({ ...filters, source: e.target.value })}>
+            <option value="">All sources</option>
+            {SOURCE_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <div className="spacer" />
+          <button className="btn btn-teal" onClick={openCreate}>+ New lead</button>
+        </div>
+
+        {loading ? (
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th><th>Category</th><th>Country / City</th><th>Phone</th><th>Email</th><th>Source</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[1,2,3,4,5].map((i) => (
+                <tr className="skel-row" key={i}>
+                  {[...Array(8)].map((_, j) => (
+                    <td key={j}><div className="skel" style={{ width: j === 0 ? "70%" : "50%" }} /></td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : leads.length === 0 ? (
+          <div className="empty">
+            <div className="empty-icon">▤</div>
+            <h3>No leads match these filters</h3>
+            <p>Try clearing a filter, or create your first lead.</p>
+          </div>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Business</th>
+                  <th>Category</th>
+                  <th>Country / City</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leads.map((lead) => (
+                  <tr key={lead.id}>
+                    <td>
+                      <strong
+                        style={{ cursor: "pointer", color: "var(--teal-deep)" }}
+                        onClick={() => openDetail(lead)}
+                      >
+                        {lead.businessName}
+                      </strong>
+                    </td>
+                    <td>{categoryName(lead.categoryId)}</td>
+                    <td>{countryName(lead.countryId)}{lead.city ? " · " + lead.city : ""}</td>
+                    <td>{lead.phone || "—"}</td>
+                    <td>{lead.email || "—"}</td>
+                    <td>{lead.source}</td>
+                    <td>
+                      <select
+                        className={"badge badge-" + lead.status}
+                        style={{ border: "none", cursor: "pointer" }}
+                        value={lead.status}
+                        onChange={(e) => changeStatus(lead, e.target.value)}
+                      >
+                        {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <button className="icon-btn" onClick={() => openDetail(lead)}>Timeline</button>
+                        <button className="icon-btn" onClick={() => openEdit(lead)}>Edit</button>
+                        {canManageLeadsFully && (
+                          <button className="icon-btn" onClick={() => deleteLead(lead)}>Delete</button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {modalLead && (
+        <LeadModal
+          lead={modalLead === "new" ? null : modalLead}
+          categories={categories}
+          countries={countries}
+          duplicates={duplicates}
+          onCheckDuplicates={checkDuplicates}
+          onClose={() => setModalLead(null)}
+          onSave={saveLead}
+        />
+      )}
+
+      {detailLead && (
+        <LeadDetailModal
+          api={api}
+          lead={detailLead}
+          categoryName={categoryName(detailLead.categoryId)}
+          countryName={countryName(detailLead.countryId)}
+          canManageLeadsFully={canManageLeadsFully}
+          notify={notify}
+          onClose={() => setDetailLead(null)}
+          onChanged={loadLeads}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ---------------- LEAD DETAIL / TIMELINE ---------------- */
+const ACTION_META = {
+  CREATED: { icon: "✦", color: "var(--blue)" },
+  STATUS_CHANGED: { icon: "↷", color: "var(--purple)" },
+  ASSIGNED: { icon: "◎", color: "var(--teal-deep)" },
+  UNASSIGNED: { icon: "◌", color: "var(--ink-faint)" },
+  NOTE: { icon: "✎", color: "var(--amber)" },
+  DELETED: { icon: "✕", color: "var(--red)" },
+};
+
+function LeadDetailModal({ api, lead, categoryName, countryName, canManageLeadsFully, notify, onClose, onChanged }) {
+  const [activity, setActivity] = useState([]);
+  const [assignedUserIds, setAssignedUserIds] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [assignPick, setAssignPick] = useState("");
+
+  const load = useCallback(() => {
+    setLoading(true);
+    Promise.all([
+      api.get("/api/leads/" + lead.id + "/activity").then((r) => setActivity(r.data)).catch(() => setActivity([])),
+      api.get("/api/leads/" + lead.id + "/assignees").then((r) => setAssignedUserIds(r.data)).catch(() => setAssignedUserIds([])),
+    ]).finally(() => setLoading(false));
+  }, [api, lead.id]);
+
+  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (canManageLeadsFully) {
+      api.get("/api/users").then((r) => setUsers(r.data)).catch(() => setUsers([]));
+    }
+  }, [api, canManageLeadsFully]);
+
+  const userName = (id) => users.find((u) => u.id === id)?.name || ("User #" + id);
+
+  const submitNote = async (e) => {
+    e.preventDefault();
+    if (!note.trim()) return;
+    try {
+      await api.post("/api/leads/" + lead.id + "/notes", { note });
+      setNote("");
+      notify("Note added.", "ok");
+      load();
+    } catch {
+      notify("Could not add note.", "err");
+    }
+  };
+
+  const addAssignee = async () => {
+    if (!assignPick) return;
+    try {
+      await api.patch("/api/leads/" + lead.id + "/assign-multiple", { userIds: [Number(assignPick)] });
+      notify("Assigned.", "ok");
+      setAssignPick("");
+      load();
+      onChanged && onChanged();
+    } catch {
+      notify("Could not assign this user.", "err");
+    }
+  };
+
+  const removeAssignee = async (userId) => {
+    try {
+      await api.delete("/api/leads/" + lead.id + "/assign/" + userId);
+      notify("Removed from lead.", "ok");
+      load();
+      onChanged && onChanged();
+    } catch {
+      notify("Could not remove this user.", "err");
+    }
+  };
+
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" style={{ maxWidth: 720 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h2>{lead.businessName}</h2>
+            <p className="modal-sub">
+              {categoryName} · {countryName}{lead.city ? " · " + lead.city : ""}
+            </p>
+          </div>
+          <span className={"badge badge-" + lead.status}>{lead.status}</span>
+        </div>
+
+        <div className="grid-2" style={{ marginBottom: 4 }}>
+          <div>
+            <div className="muted" style={{ marginBottom: 2 }}>Phone</div>
+            <div>{lead.phone || "—"}</div>
+          </div>
+          <div>
+            <div className="muted" style={{ marginBottom: 2 }}>Email</div>
+            <div>{lead.email || "—"}</div>
+          </div>
+        </div>
+
+        {(lead.marketingJobTitle || lead.marketingEmail || lead.marketingLinkedinUrl) && (
+          <div style={{ marginTop: 14, background: "var(--line-soft)", borderRadius: "var(--radius-sm)", padding: "12px 14px" }}>
+            <div className="muted" style={{ marginBottom: 6, fontWeight: 700, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              Marketing contact
+            </div>
+            <div style={{ fontSize: 13.5 }}>
+              {lead.marketingJobTitle && <div>{lead.marketingJobTitle}</div>}
+              {lead.marketingEmail && <div style={{ color: "var(--ink-soft)" }}>{lead.marketingEmail}</div>}
+              {lead.marketingLinkedinUrl && (
+                <a href={lead.marketingLinkedinUrl} target="_blank" rel="noreferrer" style={{ color: "var(--teal-deep)" }}>
+                  {lead.marketingLinkedinUrl}
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div style={{ marginTop: 18 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <strong style={{ fontSize: 13 }}>Assigned to</strong>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: canManageLeadsFully ? 10 : 0 }}>
+            {assignedUserIds.length === 0 && <span className="muted">Nobody assigned yet.</span>}
+            {assignedUserIds.map((uid) => (
+              <span
+                key={uid}
+                className="badge"
+                style={{ background: "var(--blue-soft)", color: "var(--blue)", display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                {userName(uid)}
+                {canManageLeadsFully && (
+                  <button
+                    onClick={() => removeAssignee(uid)}
+                    style={{ border: "none", background: "none", cursor: "pointer", color: "var(--blue)", fontWeight: 700, padding: 0 }}
+                    title="Remove"
+                  >
+                    ×
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+          {canManageLeadsFully && (
+            <div style={{ display: "flex", gap: 8 }}>
+              <select value={assignPick} onChange={(e) => setAssignPick(e.target.value)} style={{ flex: 1 }}>
+                <option value="">Add a teammate…</option>
+                {users.filter((u) => !assignedUserIds.includes(u.id)).map((u) => (
+                  <option key={u.id} value={u.id}>{u.name} · {u.role}</option>
+                ))}
+              </select>
+              <button className="btn btn-ghost btn-sm" onClick={addAssignee}>Assign</button>
+            </div>
+          )}
+        </div>
+
+        <div style={{ marginTop: 22 }}>
+          <strong style={{ fontSize: 13 }}>Activity &amp; notes</strong>
+          <form onSubmit={submitNote} style={{ display: "flex", gap: 8, marginTop: 10, marginBottom: 16 }}>
+            <input
+              placeholder="Add a note — call outcome, next step, anything worth logging…"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              style={{ flex: 1 }}
+            />
+            <button className="btn btn-teal btn-sm" type="submit">Add note</button>
+          </form>
+
+          {loading ? (
+            <p className="muted">Loading timeline…</p>
+          ) : activity.length === 0 ? (
+            <p className="muted">No activity recorded yet.</p>
+          ) : (
+            <div style={{ borderLeft: "2px solid var(--line)", paddingLeft: 16, marginLeft: 6 }}>
+              {activity.map((a) => {
+                const meta = ACTION_META[a.action] || { icon: "•", color: "var(--ink-faint)" };
+                return (
+                  <div key={a.id} style={{ position: "relative", paddingBottom: 16 }}>
+                    <span
+                      style={{
+                        position: "absolute", left: -25, top: 1, width: 18, height: 18, borderRadius: "50%",
+                        background: "#fff", border: "2px solid " + meta.color, color: meta.color,
+                        display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10,
+                      }}
+                    >
+                      {meta.icon}
+                    </span>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>
+                      {a.action.replace("_", " ")}
+                    </div>
+                    {a.notes && <div style={{ fontSize: 13, color: "var(--ink-soft)", marginTop: 2 }}>{a.notes}</div>}
+                    <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 3 }}>
+                      {new Date(a.timestamp).toLocaleString()}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onClose}>Close</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LeadModal({ lead, categories, countries, duplicates, onCheckDuplicates, onClose, onSave }) {
+  const [form, setForm] = useState(
+    lead
+      ? { ...lead }
+      : {
+          businessName: "",
+          categoryId: categories[0]?.id || "",
+          countryId: countries[0]?.id || "",
+          city: "",
+          address: "",
+          phone: "",
+          email: "",
+          website: "",
+          linkedinUrl: "",
+          mapsUrl: "",
+          notes: "",
+          tags: "",
+          source: "MANUAL",
+        }
+  );
+
+  const update = (key, value) => setForm({ ...form, [key]: value });
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (form.phone || form.email || (form.businessName && form.city)) {
+        onCheckDuplicates(form);
+      }
+    }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line
+  }, [form.phone, form.email, form.businessName, form.city]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    onSave({
+      ...form,
+      categoryId: form.categoryId ? Number(form.categoryId) : null,
+      countryId: form.countryId ? Number(form.countryId) : null,
+    });
+  };
+
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <h2>{lead ? "Edit lead" : "New lead"}</h2>
+        <p className="modal-sub">{lead ? "Update details for this lead." : "Add a lead to the pipeline."}</p>
+        <form onSubmit={submit}>
+          <div className="field">
+            <label>Business name</label>
+            <input required value={form.businessName} onChange={(e) => update("businessName", e.target.value)} />
+          </div>
+          <div className="grid-2">
+            <div className="field">
+              <label>Category</label>
+              <select value={form.categoryId} onChange={(e) => update("categoryId", e.target.value)}>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Country</label>
+              <select value={form.countryId} onChange={(e) => update("countryId", e.target.value)}>
+                {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>City</label>
+              <input value={form.city || ""} onChange={(e) => update("city", e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Address</label>
+              <input value={form.address || ""} onChange={(e) => update("address", e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Phone</label>
+              <input value={form.phone || ""} onChange={(e) => update("phone", e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Email</label>
+              <input value={form.email || ""} onChange={(e) => update("email", e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Website</label>
+              <input value={form.website || ""} onChange={(e) => update("website", e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Source</label>
+              <select value={form.source} onChange={(e) => update("source", e.target.value)}>
+                {SOURCE_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>LinkedIn URL</label>
+              <input value={form.linkedinUrl || ""} onChange={(e) => update("linkedinUrl", e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Maps URL</label>
+              <input value={form.mapsUrl || ""} onChange={(e) => update("mapsUrl", e.target.value)} />
+            </div>
+          </div>
+
+          <div style={{ marginTop: 6, marginBottom: 14 }}>
+            <strong style={{ fontSize: 12.5, color: "var(--ink-soft)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              Marketing contact
+            </strong>
+          </div>
+          <div className="grid-2">
+            <div className="field">
+              <label>Job title</label>
+              <input
+                value={form.marketingJobTitle || ""}
+                onChange={(e) => update("marketingJobTitle", e.target.value)}
+                placeholder="e.g. Marketing Manager"
+              />
+            </div>
+            <div className="field">
+              <label>Work email</label>
+              <input
+                value={form.marketingEmail || ""}
+                onChange={(e) => update("marketingEmail", e.target.value)}
+                placeholder="marketing@company.com"
+              />
+            </div>
+            <div className="field" style={{ gridColumn: "1 / -1" }}>
+              <label>LinkedIn URL</label>
+              <input
+                value={form.marketingLinkedinUrl || ""}
+                onChange={(e) => update("marketingLinkedinUrl", e.target.value)}
+                placeholder="https://linkedin.com/in/..."
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label>Tags (comma separated)</label>
+            <input value={form.tags || ""} onChange={(e) => update("tags", e.target.value)} />
+          </div>
+          <div className="field">
+            <label>Notes</label>
+            <textarea rows="3" value={form.notes || ""} onChange={(e) => update("notes", e.target.value)} />
+          </div>
+
+          {duplicates.length > 0 && (
+            <div className="duplicate-note">
+              ⚠ Possible duplicate of: {duplicates.map((d) => d.businessName).join(", ")}
+            </div>
+          )}
+
+          <div className="modal-actions">
+            <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+            <button type="submit" className="btn btn-primary">{lead ? "Save changes" : "Create lead"}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- CATEGORIES / COUNTRIES ---------------- */
+function MasterDataPage({ api, title, endpoint, canEdit, notify, fields, extraColumn, onItemClick, clickHint }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState({});
+
+  const load = useCallback(() => {
+    setLoading(true);
+    api.get(endpoint).then((r) => setItems(r.data)).catch(() => notify("Could not load " + title.toLowerCase(), "err")).finally(() => setLoading(false));
+  }, [api, endpoint, notify, title]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const create = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post(endpoint, form);
+      notify(title.slice(0, -1) + " created.", "ok");
+      setForm({});
+      load();
+    } catch (err) {
+      notify((err.response && err.response.data && err.response.data.error) || "Could not create.", "err");
+    }
+  };
+
+  const remove = async (id) => {
+    if (!window.confirm("Delete this entry?")) return;
+    try {
+      await api.delete(endpoint + "/" + id);
+      notify("Deleted.", "ok");
+      load();
+    } catch {
+      notify("You don't have permission to delete this.", "err");
+    }
+  };
+
+  return (
+    <div>
+      <div className="section-header">
+        <div>
+          <h2 style={{ fontFamily: "Georgia, serif", margin: 0 }}>{title}</h2>
+          <p className="muted">{clickHint && onItemClick ? clickHint : "Master data used to classify every lead."}</p>
+        </div>
+      </div>
+
+      {canEdit && (
+        <form onSubmit={create} className="panel" style={{ padding: 16, marginBottom: 18, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+          {fields.map((f) => (
+            <div className="field" key={f.key} style={{ marginBottom: 0, minWidth: 180 }}>
+              <label>{f.label}</label>
+              <input
+                required
+                placeholder={f.placeholder}
+                value={form[f.key] || ""}
+                onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+              />
+            </div>
+          ))}
+          <button className="btn btn-teal">Add</button>
+        </form>
+      )}
+
+      <div className="panel">
+        {loading ? (
+          <div className="empty">Loading…</div>
+        ) : items.length === 0 ? (
+          <div className="empty"><div className="empty-icon">◈</div><h3>Nothing here yet</h3><p>{canEdit ? "Add the first entry above." : "Ask an admin to add entries."}</p></div>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                {extraColumn && <th>{extraColumn.toUpperCase()}</th>}
+                {canEdit && <th>Actions</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr
+                  key={item.id}
+                  onClick={() => onItemClick && onItemClick(item)}
+                  style={onItemClick ? { cursor: "pointer" } : undefined}
+                >
+                  <td>{item.name}</td>
+                  {extraColumn && <td>{item[extraColumn]}</td>}
+                  {canEdit && (
+                    <td>
+                      <button
+                        className="icon-btn"
+                        onClick={(e) => { e.stopPropagation(); remove(item.id); }}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- IMPORT / EXPORT ---------------- */
+function ImportExportPage({ api, canEdit, notify }) {
+  const [file, setFile] = useState(null);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const doImport = async () => {
+    if (!file) return;
+    setBusy(true);
+    setResult(null);
+    const data = new FormData();
+    data.append("file", file);
+    try {
+      const res = await api.post("/api/leads/import", data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setResult(res.data);
+      notify("Import finished.", "ok");
+    } catch (err) {
+      notify((err.response && err.response.data && err.response.data.error) || "Import failed.", "err");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doExport = async (format) => {
+    setExporting(format);
+    try {
+      const res = await api.get("/api/leads/export", {
+        params: { format },
+        responseType: "blob",
+      });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", format === "xlsx" ? "leads_export.xlsx" : "leads_export.csv");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      notify("Export downloaded.", "ok");
+    } catch {
+      notify("Export failed.", "err");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  if (!canEdit) {
+    return (
+      <div className="empty panel" style={{ padding: 60 }}>
+        <h3>Restricted</h3>
+        <p>Only Admins and Managers can import or export leads.</p>
+      </div>
+    );
+  }
+
+  const fileLabel = file
+    ? file.name
+    : "Drop a CSV or Excel (.xlsx) file, or choose one below";
+
+  return (
+    <div className="grid-2">
+      <div className="panel" style={{ padding: 20 }}>
+        <h2 style={{ fontFamily: "Georgia, serif", marginTop: 0 }}>Import leads</h2>
+        <p className="muted">
+          Upload a CSV or Excel (.xlsx) file with columns: businessName, categoryName, countryName, city, address, phone, email, website, source.
+          Categories and countries that don't exist yet are created automatically.
+        </p>
+        <div className="import-box">
+          <div>{fileLabel}</div>
+          <input
+            type="file"
+            accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+            onChange={(e) => { setFile(e.target.files[0] || null); setResult(null); }}
+          />
+          <div style={{ marginTop: 16 }}>
+            <button className="btn btn-primary" disabled={!file || busy} onClick={doImport}>
+              {busy ? "Importing…" : "Import file"}
+            </button>
+          </div>
+        </div>
+        {result && (
+          <div style={{ marginTop: 16 }}>
+            <p>
+              <strong>{result.successCount}</strong> of <strong>{result.totalRows}</strong> rows imported
+              {result.errorCount > 0 && <> — <strong style={{ color: "var(--red)" }}>{result.errorCount} failed</strong></>}.
+            </p>
+            {result.errors && result.errors.length > 0 && (
+              <ul style={{ fontSize: 12.5, color: "var(--red)", paddingLeft: 18, maxHeight: 220, overflowY: "auto" }}>
+                {result.errors.map((e, i) => <li key={i}>{e}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="panel" style={{ padding: 20 }}>
+        <h2 style={{ fontFamily: "Georgia, serif", marginTop: 0 }}>Export leads</h2>
+        <p className="muted">Download every lead currently in the system as a CSV or Excel file.</p>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className="btn btn-teal" disabled={exporting} onClick={() => doExport("csv")}>
+            {exporting === "csv" ? "Preparing…" : "Download CSV"}
+          </button>
+          <button className="btn btn-ghost" disabled={exporting} onClick={() => doExport("xlsx")}>
+            {exporting === "xlsx" ? "Preparing…" : "Download Excel"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- USERS / ROLES ---------------- */
+const ROLE_OPTIONS = ["ADMIN", "MANAGER", "AGENT", "VIEWER"];
+
+function UsersPage({ api, currentEmail, notify }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    api
+      .get("/api/users")
+      .then((res) => setUsers(res.data))
+      .catch(() => notify("Could not load users.", "err"))
+      .finally(() => setLoading(false));
+  }, [api, notify]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const changeRole = async (user, role) => {
+    if (role === user.role) return;
+    try {
+      await api.patch("/api/users/" + user.id + "/role", { role });
+      notify(user.name + " is now " + role + ".", "ok");
+      load();
+    } catch {
+      notify("Could not update this role.", "err");
+    }
+  };
+
+  return (
+    <div>
+      <div className="section-header">
+        <div>
+          <h2 style={{ fontFamily: "Georgia, serif", margin: 0 }}>Users &amp; roles</h2>
+          <p className="muted">Control who can manage master data, delete leads, and assign work.</p>
+        </div>
+      </div>
+
+      <div className="panel">
+        {loading ? (
+          <div className="empty">Loading…</div>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.id}>
+                  <td><strong>{u.name}</strong></td>
+                  <td>{u.email}</td>
+                  <td>
+                    <select
+                      className={"badge badge-" + (u.role === "ADMIN" ? "CONVERTED" : u.role === "MANAGER" ? "QUALIFIED" : u.role === "AGENT" ? "NEW" : "REJECTED")}
+                      style={{ border: "none", cursor: u.email === currentEmail ? "not-allowed" : "pointer" }}
+                      value={u.role}
+                      disabled={u.email === currentEmail}
+                      onChange={(e) => changeRole(u, e.target.value)}
+                    >
+                      {ROLE_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </td>
+                  <td>{new Date(u.createdAt).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <p className="muted" style={{ marginTop: 12 }}>You can't change your own role from here.</p>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
