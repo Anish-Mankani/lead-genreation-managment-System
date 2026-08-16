@@ -128,4 +128,4 @@ Set the environment variables listed above in your Render service's dashboard â€
 
 ## License
 
-Internal project â€” Dexter Digitech.
+Personal project by Anish Mankani.
